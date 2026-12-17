@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BER2033 | Image classifier</title>
+<style>body{margin:6vh auto;width:min(960px,90%);font:18px/1.5 system-ui;background:#f1f5f9;color:#142a43}small{font-weight:700;letter-spacing:2px;color:#006e67}h1{margin:.2em 0}section{display:flex;flex-wrap:wrap;gap:28px;background:white;padding:30px;border-radius:18px}article{flex:1;min-width:240px}img{width:100%;max-height:360px;object-fit:contain}label{display:block;padding:14px;background:#123353;color:white;border-radius:9px;cursor:pointer;margin:12px 0}label:hover{background:#006e67}input{width:1px;opacity:0}progress{width:100%;height:23px;accent-color:#00837c}b{float:right}#status{color:#006e67}footer{font-size:14px;color:#47627a;margin-top:18px}</style>
+<small>BER2033 &nbsp; / &nbsp; INTRODUCTION TO ARTIFICIAL INTELLIGENCE</small><h1>Image classification</h1>
+<section><article><label>1 &nbsp; Open Final_Model.zip<input type=file id=zip accept=".zip"></label><label>2 &nbsp; Choose a test image<input type=file id=photo accept="image/*" disabled></label><img id=preview hidden alt="Selected test"><div id=namebox></div></article>
+<article><small>LIVE PREDICTION</small><h2 id=status>Loading libraries...</h2><div id=bars></div></article></section>
+<footer>Teachable Machine &middot; TensorFlow.js &middot; Scores show confidence for one image. The model and photo are read in this browser.</footer>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script>
+const el=id=>document.getElementById(id), say=t=>el('status').textContent=t;
+let model;
+say(window.tmImage&&window.tf&&window.JSZip?'Choose the saved model':'Check your internet connection and reload');
+el('zip').onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+el('photo').disabled=true;el('bars').replaceChildren();el('preview').hidden=true;el('namebox').textContent='';say('Reading model...');
+try{const z=await JSZip.loadAsync(f),read=async n=>new File([await z.file(n).async('uint8array')],n,{type:n.endsWith('json')?'application/json':'application/octet-stream'});
+model=await tmImage.loadFromFiles(await read('model.json'),await read('weights.bin'),await read('metadata.json'));
+el('photo').disabled=false;say('Ready for a test image');}catch(err){say('Check the ZIP and internet connection. '+err.message)}};
+el('photo').onchange=async e=>{
+const f=e.target.files[0];if(!f)return;const img=el('preview'),url=URL.createObjectURL(f);
+el('bars').replaceChildren();say('Classifying...');el('namebox').textContent=f.name;
+try{img.src=url;await img.decode();img.hidden=false;
+const scores=(await model.predict(img,false)).sort((a,b)=>b.probability-a.probability);
+const label=s=>s.className==='Bildings'?'Buildings':s.className;
+say(label(scores[0]));for(const s of scores){const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('progress');d.textContent=label(s);b.textContent=(100*s.probability).toFixed(1)+'%';p.max=1;p.value=s.probability;d.append(b,p);el('bars').append(d)}}catch(err){say(err.message)}finally{URL.revokeObjectURL(url)}};
+</script></html>

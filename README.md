@@ -4,6 +4,18 @@ How much does changing the training setup help a small image classifier? We comp
 
 [Selected model](run02.zip) | [All 160 predictions](predictions.csv) | [Verification script](verify.py)
 
+## Browse the project
+
+[Photo gallery](GALLERY.md) · [Full report](REPORT.md) · [Training files](training/) · [Evaluation photos](evaluation/) · [Experiment records](experiments/)
+
+| Cat | Dog | Cup | Building |
+|---|---|---|---|
+| ![Cat](training/Cats_01.jpg) | ![Dog](training/Dogs_01.jpg) | ![Cup](training/Cups_01.jpg) | ![Building](training/Buildings_01.jpg) |
+
+Open [original.tm](training/original.tm) in Teachable Machine to inspect the project samples. [retrain02.tm](training/retrain02.tm) restores the selected training settings. Retraining can change predictions.
+
+For a browser demo, download the repository ZIP and extract it. Open [ClassifierDemo.html](ClassifierDemo.html) locally with internet access for the libraries, select run02.zip, then choose an evaluation image. The selected export is also available as [model.json](model.json), [metadata.json](metadata.json) and [weights.bin](weights.bin).
+
 ## Experiment results
 
 Each run used 32 source images (9 cats, 9 dogs, 6 cups and 8 buildings), including 7 reserved for internal evaluation. The learning rate was 0.001. Each external class had 10 images. Click a run to open its TensorFlow.js export.
@@ -38,4 +50,4 @@ Extract [run02.zip](run02.zip) and keep `model.json`, `metadata.json` and `weigh
 
 ## Scope and limitations
 
-We trained each configuration once and used the same 40 external images for comparison and selection. A fresh evaluation set would be needed to estimate accuracy on new images. The public files exclude source photos, screenshots, student records and video. The script verifies recorded results without rerunning inference on the private images.
+We trained each configuration once and used the same 40 external images for comparison and selection. A fresh evaluation set would be needed to estimate accuracy on new images. The public edition excludes the video, student identifiers and private file metadata. The verification script checks recorded results without running new predictions.
